@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Horizon, Networks, Asset } from '@stellar/stellar-sdk';
+import { Horizon, Networks, Asset, Contract } from '@stellar/stellar-sdk';
 import { STELLAR_NETWORKS, USDC_ISSUERS } from '@orbitpay/shared';
 
 export interface StellarBalance {
@@ -70,6 +70,15 @@ export class StellarService {
 
   getUsdcAsset(): Asset {
     return new Asset('USDC', USDC_ISSUERS[this.network]);
+  }
+
+  /**
+   * Derive the Stellar Asset Contract (SAC) address for a given asset.
+   * The SAC is the Soroban-compatible contract address for a classic Stellar asset.
+   */
+  getSacAddress(assetCode: string, assetIssuer: string): string {
+    const asset = new Asset(assetCode, assetIssuer);
+    return asset.contractId(this.networkPassphrase);
   }
 
   /**
