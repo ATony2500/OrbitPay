@@ -2,12 +2,34 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@orbitpay/shared'],
-  experimental: {
-    turbo: {},
-  },
   env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001',
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1',
     NEXT_PUBLIC_STELLAR_NETWORK: process.env.NEXT_PUBLIC_STELLAR_NETWORK ?? 'testnet',
+  },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      // stellar-sdk uses Node built-ins that don't exist in browser bundles
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+        crypto: false,
+        stream: false,
+        http: false,
+        https: false,
+        zlib: false,
+        path: false,
+        os: false,
+        url: false,
+        buffer: false,
+        events: false,
+        assert: false,
+        util: false,
+        querystring: false,
+      };
+    }
+    return config;
   },
 };
 
