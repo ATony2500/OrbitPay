@@ -31,8 +31,13 @@ export const useWalletStore = create<WalletState>()(
 
       setConnecting: (v) => set({ isConnecting: v }),
 
-      disconnect: () =>
-        set({ publicKey: null, balances: [], isConnected: false, isConnecting: false }),
+      disconnect: () => {
+        // Clear the auth cookie so middleware redirects correctly
+        if (typeof document !== 'undefined') {
+          document.cookie = 'orbitpay-token=; path=/; max-age=0';
+        }
+        set({ publicKey: null, balances: [], isConnected: false, isConnecting: false });
+      },
     }),
     {
       name: 'orbitpay-wallet',
