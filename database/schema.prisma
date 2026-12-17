@@ -1,0 +1,252 @@
+// OrbitPay database schema
+// PostgreSQL via Prisma ORM
+//
+// Rules:
+// - Monetary amounts: Decimal(18,7) — never Float
+// - Transaction hashes: unique constraint
+// - Every blockchain record carries network identifier
+// - Private keys and seed phrases are NEVER stored here
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?  @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  wallets        Wallet[]
+  invoices       Invoice[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  publicKey String   @map("public_key")
+  network   String   // "testnet" | "mainnet"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([publicKey, network])
+  @@map("wallets")
+}
+
+// ─── Invoices ────────────────────────────────────────────────────────────────
+
+model Invoice {
+  id            String        @id @default(cuid())
+  userId        String        @map("user_id")
+  invoiceNumber String        @unique @map("invoice_number")
+  clientName    String        @map("client_name")
+  clientEmail   String?       @map("client_email")
+  currency      String        // "USDC" | "XLM" | "EURC"
+  amount        Decimal       @db.Decimal(18, 7)
+  dueDate       DateTime      @map("due_date")
+  status        InvoiceStatus @default(PENDING)
+  description   String?
+  paymentLink   String?       @map("payment_link")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  user            User              @relation(fields: [userId], references: [id])
+  items           InvoiceItem[]
+  payments        Payment[]
+  reconciliations Reconciliation[]
+
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String  @map("invoice_id")
+  description String
+  quantity    Decimal @db.Decimal(10, 2)
+  unitPrice   Decimal @db.Decimal(18, 7) @map("unit_price")
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id])
+
+  @@map("invoice_items")
+}
+
+// ─── Payments ────────────────────────────────────────────────────────────────
+
+model Payment {
+  id               String        @id @default(cuid())
+  invoiceId        String?       @map("invoice_id")
+  senderPublicKey  String        @map("sender_public_key")
+  recipientPublicKey String      @map("recipient_public_key")
+  amount           Decimal       @db.Decimal(18, 7)
+  assetCode        String        @map("asset_code")
+  assetIssuer      String?       @map("asset_issuer")
+  status           PaymentStatus @default(PENDING)
+  idempotencyKey   String        @unique @map("idempotency_key")
+  network          String
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  invoice      Invoice?             @relation(fields: [invoiceId], references: [id])
+  transactions StellarTransaction[]
+
+  @@map("payments")
+}
+
+model StellarTransaction {
+  id          String   @id @default(cuid())
+  paymentId   String   @map("payment_id")
+  txHash      String   @unique @map("tx_hash")
+  ledger      Int
+  network     String
+  envelopeXdr String?  @map("envelope_xdr")
+  resultXdr   String?  @map("result_xdr")
+  successful  Boolean  @default(false)
+  confirmedAt DateTime @default(now()) @map("confirmed_at")
+
+  payment         Payment          @relation(fields: [paymentId], references: [id])
+  reconciliations Reconciliation[]
+
+  @@map("stellar_transactions")
+}
+
+// ─── Escrow ──────────────────────────────────────────────────────────────────
+
+model Escrow {
+  id               String       @id @default(cuid())
+  contractId       String?      @unique @map("contract_id") // Soroban contract ID
+  payerPublicKey   String       @map("payer_public_key")
+  payeePublicKey   String       @map("payee_public_key")
+  amount           Decimal      @db.Decimal(18, 7)
+  assetCode        String       @map("asset_code")
+  assetIssuer      String?      @map("asset_issuer")
+  status           EscrowStatus @default(CREATED)
+  network          String
+  description      String?
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  milestones Milestone[]
+
+  @@map("escrows")
+}
+
+model Milestone {
+  id          String          @id @default(cuid())
+  escrowId    String          @map("escrow_id")
+  description String
+  amount      Decimal         @db.Decimal(18, 7)
+  status      MilestoneStatus @default(PENDING)
+  order       Int
+  approvedAt  DateTime?       @map("approved_at")
+  releasedAt  DateTime?       @map("released_at")
+
+  escrow Escrow @relation(fields: [escrowId], references: [id])
+
+  @@map("milestones")
+}
+
+// ─── AI Reconciliation ───────────────────────────────────────────────────────
+
+model Reconciliation {
+  id            String              @id @default(cuid())
+  invoiceId     String              @map("invoice_id")
+  transactionId String              @map("transaction_id")
+  confidence    Float               // 0.0 – 1.0
+  status        ReconciliationStatus @default(PENDING)
+  notes         String?
+  verifiedAt    DateTime?           @map("verified_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+
+  invoice     Invoice            @relation(fields: [invoiceId], references: [id])
+  transaction StellarTransaction @relation(fields: [transactionId], references: [id])
+
+  @@unique([invoiceId, transactionId])
+  @@map("reconciliations")
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  type      String   // "payment_received" | "invoice_due" | "escrow_funded" etc.
+  title     String
+  message   String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+// ─── Audit log ───────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  action    String
+  resource  String?
+  resourceId String? @map("resource_id")
+  metadata  Json?
+  ipAddress String?  @map("ip_address")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUBMITTED
+  CONFIRMED
+  FAILED
+}
+
+enum EscrowStatus {
+  CREATED
+  FUNDED
+  ACTIVE
+  COMPLETED
+  REFUNDED
+  DISPUTED
+}
+
+enum MilestoneStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  PAID
+}
+
+enum ReconciliationStatus {
+  PENDING
+  MATCHED
+  PARTIAL
+  REJECTED
+}
