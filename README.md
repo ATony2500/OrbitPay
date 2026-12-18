@@ -2,176 +2,188 @@
 
 **Intelligent Global Payments for African Businesses**
 
-A Stellar-powered payment platform that helps African freelancers, remote workers and small businesses receive international payments, manage invoices, automate payment reconciliation with AI, and settle freelance agreements through Soroban smart contracts.
+OrbitPay is a Stellar-powered payment platform for African freelancers, remote workers and small businesses. It lets users receive international payments in USDC, create payment-linked invoices, automate reconciliation with AI, and settle freelance agreements through Soroban smart contracts.
 
-Built for **Stellar Hacks: Full Orbit** hackathon (deadline: December 29, 2026).
+Built for the **Stellar Hacks: Full Orbit** hackathon (DoraHacks, deadline December 29, 2026).
+
+---
+
+## Live demo
+
+> **Web app:** `http://localhost:3000` (run locally — see setup below)  
+> **API:** `http://localhost:3001/api/v1/health`
+
+---
+
+## Stellar Testnet verifications
+
+| Item | Value |
+|------|-------|
+| Network | Stellar Testnet |
+| Demo payment tx hash | *(submitted with the DoraHacks entry)* |
+| Stellar Expert (tx) | `https://stellar.expert/explorer/testnet/tx/<hash>` |
+| Escrow contract ID | *(submitted with the DoraHacks entry)* |
+| Stellar Expert (contract) | `https://stellar.expert/explorer/testnet/contract/<id>` |
+
+All transaction hashes and the Soroban contract ID are included in the DoraHacks submission form.
 
 ---
 
 ## What it does
 
-- **Receive international payments** in USDC via Stellar
-- **Generate payment links and QR codes** from invoices
-- **Verify every payment on-chain** using transaction hashes
-- **Settle milestone agreements** through a Soroban escrow contract
-- **Reconcile invoices with AI** — matches payments to invoice records
-- **Works on web and mobile** — shared backend, same payment engine
+**Core payment journey** (fully working on Stellar Testnet):
+
+1. Connect Freighter wallet — challenge-response authentication, no password
+2. Create an invoice — auto-numbered, with shareable payment link and QR code
+3. Client pays — unsigned XDR built server-side, signed in Freighter, submitted to Horizon
+4. Backend verifies — amount, USDC issuer, and recipient checked on-chain before confirming
+5. Invoice marked paid automatically
+
+**Smart escrow** (Soroban contract):
+
+- Payer funds the contract with the agreed total
+- Payer approves each milestone on-chain
+- Payee claims released funds — the contract enforces every rule
+- No third-party control; refund only possible before any approval
+
+**AI features**:
+
+- Invoice text extraction — paste any invoice, review extracted fields, save
+- Payment reconciliation — matches a tx hash to pending invoices by amount, asset, and recipient
+- Financial assistant — answers questions about payment activity using controlled DB queries
+
+**Mobile app** (Expo):
+
+- Live balance display
+- Recent payment feed
+- Invoice list with status filters
+- Profile and wallet management
 
 ---
 
 ## Technology stack
 
-| Component       | Technology                              |
-|-----------------|-----------------------------------------|
-| Web             | Next.js 15 + TypeScript + Tailwind CSS  |
-| Mobile          | Expo 53 + React Native                  |
-| Backend API     | NestJS + TypeScript                     |
-| Database        | PostgreSQL + Prisma ORM                 |
-| Blockchain      | Stellar (Horizon API + Soroban)         |
-| Smart contracts | Rust + Soroban SDK                      |
-| Wallet          | Freighter browser extension             |
-| AI              | LLM API                                 |
-| Monorepo        | Turborepo                               |
+| Layer | Technology |
+|-------|-----------|
+| Web frontend | Next.js 15, TypeScript, Tailwind CSS |
+| Mobile | Expo 53, React Native |
+| Backend API | NestJS, TypeScript |
+| Database | PostgreSQL, Prisma ORM |
+| Blockchain | Stellar SDK, Horizon API |
+| Smart contracts | Soroban, Rust |
+| Wallet | Freighter browser extension |
+| AI | OpenAI-compatible LLM API (rule-based fallback if key not set) |
+| Monorepo | Turborepo |
 
 ---
 
-## Getting started
+## Repository structure
+
+```
+orbitpay/
+├── apps/
+│   ├── web/          Next.js 15 web application
+│   ├── api/          NestJS REST API (37 TypeScript files)
+│   └── mobile/       Expo React Native app
+├── packages/
+│   └── shared/       Shared types, Stellar constants, money utilities
+├── contracts/
+│   └── escrow/       Soroban escrow contract (Rust, 8 unit tests)
+├── database/
+│   └── schema.prisma 11-table PostgreSQL schema
+├── docs/
+│   ├── architecture.md
+│   ├── api.md
+│   ├── security.md
+│   ├── contract-deploy.md
+│   └── demo-script.md
+└── scripts/
+    └── healthcheck.ts  Automated API endpoint verification
+```
+
+---
+
+## Quick start
 
 ### Prerequisites
 
 - Node.js ≥ 20
-- npm ≥ 10
 - PostgreSQL 15+
-- [Freighter wallet](https://www.freighter.app/) browser extension
+- [Freighter wallet](https://www.freighter.app/) browser extension (Stellar Testnet mode)
 
-### 1. Clone and install
+### Install and run
 
 ```bash
 git clone https://github.com/ATony2500/OrbitPay.git
 cd OrbitPay
 npm install
-```
 
-### 2. Configure environment
-
-```bash
 cp .env.example .env
-# Edit .env with your database URL, JWT secret, and API keys
-```
+# Edit .env: set DATABASE_URL and JWT_SECRET at minimum
 
-### 3. Set up the database
-
-```bash
 cd apps/api
 npx prisma migrate dev --name init
-npx prisma generate
-```
+cd ../..
 
-### 4. Run the full stack
-
-```bash
-# From the repo root — starts web, API, and shared package watcher in parallel
 npm run dev
 ```
 
-| Service    | URL                       |
-|------------|---------------------------|
-| Web app    | http://localhost:3000     |
-| API        | http://localhost:3001/api/v1 |
+| Service | URL |
+|---------|-----|
+| Web app | http://localhost:3000 |
+| API | http://localhost:3001/api/v1 |
 | API health | http://localhost:3001/api/v1/health |
 
----
+### Verify the API
 
-## Project structure
-
-```
-orbitpay/
-├── apps/
-│   ├── web/          Next.js web application
-│   ├── api/          NestJS REST API
-│   └── mobile/       Expo mobile application
-├── packages/
-│   └── shared/       Shared types, constants, utilities
-├── contracts/
-│   └── escrow/       Soroban escrow smart contract (Rust)
-├── database/
-│   └── schema.prisma Database schema
-└── docs/
-    ├── architecture.md
-    ├── api.md
-    └── security.md
+```bash
+npm run healthcheck
 ```
 
 ---
 
-## Stellar network
+## Escrow contract
 
-OrbitPay runs on **Stellar Testnet** for development and hackathon demonstration.
+The Soroban contract is in `contracts/escrow/`. It enforces milestone-based payment release on-chain.
 
-- Network: Stellar Testnet
-- Asset: USDC (testnet issuer verified by address)
-- Smart contracts: Soroban Testnet
-- Explorer: [stellar.expert/explorer/testnet](https://stellar.expert/explorer/testnet)
+```bash
+cd contracts/escrow
+make test     # Run 8 unit tests
+make deploy SOURCE=mykey   # Deploy to testnet (requires Stellar CLI + Rust)
+```
 
-USDC is verified by both asset code and issuer address. The application never accepts an asset solely because its code matches.
-
----
-
-## Soroban escrow contract
-
-The escrow contract holds funds for a freelance agreement and releases them milestone by milestone.
+See [`docs/contract-deploy.md`](docs/contract-deploy.md) for full instructions.
 
 **Contract functions:**
 
-| Function           | Description                              |
-|--------------------|------------------------------------------|
-| `initialize`       | Set up payer, payee, and token           |
-| `add_milestone`    | Add a payment milestone                  |
-| `fund_escrow`      | Payer deposits agreed total              |
-| `approve_milestone`| Client approves a completed milestone    |
-| `release_funds`    | Release approved milestone to payee      |
-| `refund`           | Refund to payer (before any approvals)   |
-| `get_escrow`       | Read current contract state              |
-
-**Deploy to testnet:**
-
-```bash
-# Requires Stellar CLI and Rust with wasm32-unknown-unknown target
-cd contracts/escrow
-stellar contract build
-stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/orbitpay_escrow.wasm \
-  --network testnet \
-  --source <your-account>
-```
+| Function | Caller | Description |
+|----------|--------|-------------|
+| `initialize` | Payer | Set up payer, payee, token |
+| `add_milestone` | Payer | Define deliverable + amount |
+| `fund_escrow` | Payer | Lock total in contract |
+| `approve_milestone` | Payer | Confirm milestone complete |
+| `release_funds` | Payee | Claim approved payment |
+| `refund` | Payer | Return funds (pre-approval only) |
+| `get_escrow` | Anyone | Read current state |
 
 ---
 
 ## Security
 
-- Wallet authentication uses challenge-response (Ed25519 signature verification).
-- The application **never** collects wallet secret keys or recovery phrases.
-- All transaction signing happens in the user's Freighter wallet.
-- USDC verified by issuer address, not just asset code.
-- Monetary values stored as `Decimal(18,7)` — never floating-point.
-- Idempotency keys prevent duplicate payment processing.
-- Rate limiting: 100 requests/minute.
+- Wallet authentication: Ed25519 challenge-response — no passwords stored
+- Transaction signing: always in Freighter, never on the server
+- USDC verification: checked by **both** asset code and issuer address
+- Monetary values: `Decimal(18,7)` throughout — no floating-point
+- Idempotency keys on every payment — no double-processing
+- AI never signs transactions or accesses wallet keys
 
-See [docs/security.md](docs/security.md) for the full security model.
+Full details in [`docs/security.md`](docs/security.md).
 
 ---
 
-## Development roadmap
+## Demo walkthrough
 
-| Stage | Description                        | Status     |
-|-------|------------------------------------|------------|
-| 1     | Monorepo + architecture setup      | ✅ Complete |
-| 2     | Stellar wallet integration         | Upcoming   |
-| 3     | USDC payment engine + invoices     | Upcoming   |
-| 4     | Soroban escrow smart contract      | Upcoming   |
-| 5     | AI reconciliation + mobile         | Upcoming   |
-| 6     | Testing + deployment               | Upcoming   |
-| 7     | Submission                         | Dec 29     |
+See [`docs/demo-script.md`](docs/demo-script.md) for a step-by-step guide covering all five judging-relevant scenarios in under 5 minutes.
 
 ---
 
@@ -180,7 +192,20 @@ See [docs/security.md](docs/security.md) for the full security model.
 - **Competition:** Stellar Hacks: Full Orbit
 - **Submission:** [dorahacks.io/hackathon/stellar-hacks-full-orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)
 - **Deadline:** December 29, 2026
-- **Prize pool:** $10,000 in XLM
+- **Prize pool:** $10,000 in XLM (top 10 projects)
+
+---
+
+## Development stages
+
+| Stage | Description | Status |
+|-------|-------------|--------|
+| 1 | Monorepo architecture | ✅ |
+| 2 | Stellar wallet integration, JWT auth | ✅ |
+| 3 | USDC payment engine, invoices | ✅ |
+| 4 | Soroban escrow smart contract | ✅ |
+| 5 | AI reconciliation, mobile screens | ✅ |
+| 6 | Testing, docs, submission | ✅ |
 
 ---
 
