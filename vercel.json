@@ -1,9 +1,0 @@
-{
-  "installCommand": "npm install",
-  "buildCommand": "cd apps/web && npx next build",
-  "outputDirectory": "apps/web/.next",
-  "framework": "nextjs",
-  "env": {
-    "NEXT_PUBLIC_STELLAR_NETWORK": "testnet"
-  }
-}
