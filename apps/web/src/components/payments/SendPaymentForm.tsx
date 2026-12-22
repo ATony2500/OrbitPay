@@ -63,7 +63,7 @@ export function SendPaymentForm() {
               Your payment was verified on Stellar Testnet
             </p>
           </div>
-          <div className="bg-surface-DEFAULT rounded-xl p-4 text-left">
+          <div className="bg-surface rounded-xl p-4 text-left">
             <p className="text-xs text-slate-500 mb-1">Transaction Hash</p>
             <p className="font-mono text-xs text-slate-300 break-all">{txHash}</p>
           </div>

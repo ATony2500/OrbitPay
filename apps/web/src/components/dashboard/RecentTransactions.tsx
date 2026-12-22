@@ -33,7 +33,7 @@ export function RecentTransactions() {
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-14 bg-surface-DEFAULT rounded-xl animate-pulse" />
+            <div key={i} className="h-14 bg-surface rounded-xl animate-pulse" />
           ))}
         </div>
       ) : !payments?.length ? (
@@ -58,7 +58,7 @@ export function RecentTransactions() {
             return (
               <div
                 key={p.id}
-                className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-DEFAULT transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface transition-colors group"
               >
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${

@@ -34,11 +34,11 @@ export default function ConnectWalletPage() {
 
     try {
       // 1. Connect Freighter and get public key
-      const { isConnected, getPublicKey, requestAccess, signMessage } = await import(
+      const { isConnected, requestAccess, getAddress, signMessage } = await import(
         '@stellar/freighter-api'
       );
 
-      const connected = await isConnected();
+      const { isConnected: connected } = await isConnected();
       if (!connected) {
         throw new Error(
           'Freighter is not installed. Install it from freighter.app and reload this page.',
@@ -46,32 +46,56 @@ export default function ConnectWalletPage() {
       }
 
       await requestAccess();
-      const publicKey = await getPublicKey();
+      const { address: publicKey, error: addressError } = await getAddress();
 
-      if (!publicKey) {
+      if (addressError || !publicKey) {
         throw new Error(
-          'Could not retrieve public key. Approve the connection request in Freighter.',
+          addressError ?? 'Could not retrieve public key. Approve the connection request in Freighter.',
         );
       }
 
       // 2. Request a one-time challenge from the backend
       setStep('requesting_challenge');
       const { challenge } = await requestChallenge(publicKey);
+      console.log('[orbitpay] challenge:', challenge);
 
       // 3. Ask Freighter to sign the challenge
       setStep('signing');
       let signedChallenge: string;
       try {
-        const result = await signMessage(challenge, { accountToSign: publicKey });
-        // freighter-api v3+ returns { signedMessage, signerAddress }
-        // older versions return a string directly
-        signedChallenge =
-          typeof result === 'string'
-            ? result
-            : (result as { signedMessage: string }).signedMessage;
-      } catch {
+        const result = await signMessage(challenge, { address: publicKey });
+
+        // Check for error in response
+        if (result.error) {
+          throw new Error(`Freighter error: ${result.error.message ?? JSON.stringify(result.error)}`);
+        }
+
+        const raw = result.signedMessage;
+        const actualSigner = result.signerAddress;
+
+        if (raw === null || raw === undefined) {
+          throw new Error(
+            'Freighter returned no signature. This may be due to the SSL security restriction. Check the browser console and Freighter extension for details.',
+          );
+        }
+
+        if (typeof raw === 'string') {
+          const isHex = /^[0-9a-fA-F]+$/.test(raw);
+          console.log('[freighter] raw:', raw, 'isHex:', isHex);
+          console.log('[freighter] signerAddress:', actualSigner, 'getAddress:', publicKey);
+          // v4 returns base64 directly — use as-is
+          signedChallenge = isHex
+            ? Buffer.from(raw, 'hex').toString('base64')
+            : raw;
+        } else {
+          signedChallenge = (raw as Buffer).toString('base64');
+        }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Unknown signing error';
         throw new Error(
-          'You declined to sign the authentication challenge. Please try again and approve the signature in Freighter.',
+          msg.includes('declined') || msg.includes('reject')
+            ? 'You declined to sign the authentication challenge. Please try again.'
+            : msg,
         );
       }
 
@@ -151,7 +175,7 @@ export default function ConnectWalletPage() {
           <button
             onClick={connect}
             disabled={isLoading || step === 'done'}
-            className="w-full flex items-center gap-4 bg-surface-DEFAULT hover:bg-surface-border border border-surface-border rounded-xl p-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left"
+            className="w-full flex items-center gap-4 bg-surface hover:bg-surface-border border border-surface-border rounded-xl p-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left"
           >
             <div className="w-10 h-10 bg-navy-700 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
               🔭
@@ -163,7 +187,7 @@ export default function ConnectWalletPage() {
           </button>
 
           {/* How it works */}
-          <div className="bg-surface-DEFAULT rounded-xl p-4 space-y-2">
+          <div className="bg-surface rounded-xl p-4 space-y-2">
             <p className="text-xs font-medium text-slate-400 uppercase tracking-wide">
               How it works
             </p>

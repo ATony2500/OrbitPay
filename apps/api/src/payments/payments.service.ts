@@ -16,7 +16,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StellarService } from '../stellar/stellar.service';
 import { InvoicesService } from '../invoices/invoices.service';
 import { TransactionsService } from '../transactions/transactions.service';
-import { Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { USDC_ISSUERS } from '@orbitpay/shared';
 
@@ -114,7 +113,7 @@ export class PaymentsService {
         invoiceId: invoiceId ?? null,
         senderPublicKey,
         recipientPublicKey,
-        amount: new Prisma.Decimal(amount),
+        amount: amount,
         assetCode,
         assetIssuer: assetIssuer ?? null,
         status: 'PENDING',

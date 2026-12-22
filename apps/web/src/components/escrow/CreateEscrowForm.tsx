@@ -139,7 +139,7 @@ export function CreateEscrowForm() {
           </div>
 
           {milestones.map((m, i) => (
-            <div key={i} className="bg-surface-DEFAULT rounded-xl p-4 space-y-3">
+            <div key={i} className="bg-surface rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
                   Milestone {i + 1}

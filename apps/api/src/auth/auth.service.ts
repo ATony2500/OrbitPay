@@ -55,16 +55,23 @@ export class AuthService {
     }
 
     // Verify the Ed25519 signature
+    // Freighter prepends "Stellar Signed Message:\n" then SHA-256 hashes before signing
     try {
       const keypair = Keypair.fromPublicKey(publicKey);
-      const challengeBytes = Buffer.from(stored.challenge, 'utf-8');
+      const { createHash } = await import('crypto');
+      const tagged = Buffer.concat([
+        Buffer.from('Stellar Signed Message:\n', 'utf-8'),
+        Buffer.from(stored.challenge, 'utf-8'),
+      ]);
+      const messageHash = createHash('sha256').update(tagged).digest();
       const signatureBytes = Buffer.from(signedChallenge, 'base64');
-      const valid = keypair.verify(challengeBytes, signatureBytes);
+      const valid = keypair.verify(messageHash, signatureBytes);
 
       if (!valid) {
         throw new UnauthorizedException('Invalid signature');
       }
-    } catch {
+    } catch (err) {
+      console.error('[auth] verify error:', err);
       throw new UnauthorizedException('Signature verification failed');
     }
 

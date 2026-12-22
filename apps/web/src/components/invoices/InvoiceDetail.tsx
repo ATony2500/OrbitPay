@@ -164,7 +164,7 @@ export function InvoiceDetail({ id }: { id: string }) {
                 className="rounded-xl mx-auto mb-4"
                 style={{ imageRendering: 'pixelated' }}
               />
-              <div className="bg-surface-DEFAULT rounded-xl p-3 text-left mb-3">
+              <div className="bg-surface rounded-xl p-3 text-left mb-3">
                 <p className="text-xs font-mono text-slate-400 break-all leading-relaxed">
                   {invoice.paymentLink}
                 </p>

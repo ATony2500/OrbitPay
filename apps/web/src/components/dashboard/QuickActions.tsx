@@ -19,7 +19,7 @@ export function QuickActions() {
           <Link
             key={href}
             href={href}
-            className="flex flex-col items-center gap-2 bg-surface-DEFAULT hover:bg-surface-border rounded-xl p-3 transition-colors text-center"
+            className="flex flex-col items-center gap-2 bg-surface hover:bg-surface-border rounded-xl p-3 transition-colors text-center"
           >
             <Icon size={20} className={color} />
             <span className="text-xs text-slate-300 font-medium">{label}</span>

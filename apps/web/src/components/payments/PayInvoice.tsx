@@ -55,7 +55,7 @@ export function PayInvoice({ invoiceId }: { invoiceId: string }) {
               Invoice {invoice?.invoiceNumber} is now paid
             </p>
           </div>
-          <div className="bg-surface-DEFAULT rounded-xl p-4 text-left">
+          <div className="bg-surface rounded-xl p-4 text-left">
             <p className="text-xs text-slate-500 mb-1">Transaction Hash</p>
             <p className="font-mono text-xs text-slate-300 break-all">{txHash}</p>
           </div>
@@ -114,7 +114,7 @@ export function PayInvoice({ invoiceId }: { invoiceId: string }) {
 
       <div className="card space-y-5">
         {/* Invoice summary */}
-        <div className="bg-surface-DEFAULT rounded-xl p-5">
+        <div className="bg-surface rounded-xl p-5">
           <div className="flex justify-between items-start mb-4">
             <div>
               <p className="text-xs text-slate-500">Invoice</p>

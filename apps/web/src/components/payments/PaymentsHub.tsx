@@ -61,7 +61,7 @@ export function PaymentsHub() {
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-14 bg-surface-DEFAULT rounded-xl animate-pulse" />
+              <div key={i} className="h-14 bg-surface rounded-xl animate-pulse" />
             ))}
           </div>
         ) : !payments?.length ? (
@@ -76,7 +76,7 @@ export function PaymentsHub() {
             {payments.map((p) => {
               const isIncoming = p.to === publicKey;
               return (
-                <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-DEFAULT transition-colors group">
+                <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface transition-colors group">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold ${isIncoming ? 'bg-green-900/40 text-green-400' : 'bg-blue-900/40 text-blue-400'}`}>
                     {isIncoming ? '↓' : '↑'}
                   </div>

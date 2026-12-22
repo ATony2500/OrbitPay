@@ -63,7 +63,7 @@ export function Sidebar() {
 
       {/* Network badge */}
       <div className="px-4 py-4 border-t border-surface-border">
-        <div className="flex items-center gap-2 bg-surface-DEFAULT rounded-xl px-3 py-2">
+        <div className="flex items-center gap-2 bg-surface rounded-xl px-3 py-2">
           <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
           <span className="text-xs text-slate-400">Stellar Testnet</span>
         </div>

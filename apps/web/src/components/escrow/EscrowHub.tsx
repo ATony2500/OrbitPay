@@ -106,7 +106,7 @@ function EscrowCard({ escrow, myPublicKey }: { escrow: Escrow; myPublicKey: stri
               <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.bg} ${cfg.color}`}>
                 {cfg.label}
               </span>
-              <span className="text-xs text-slate-500 bg-surface-DEFAULT px-2 py-0.5 rounded-full">
+              <span className="text-xs text-slate-500 bg-surface px-2 py-0.5 rounded-full">
                 {role}
               </span>
             </div>
@@ -131,7 +131,7 @@ function EscrowCard({ escrow, myPublicKey }: { escrow: Escrow; myPublicKey: stri
             <span>Progress</span>
             <span>{milestonesPaid}/{milestonesTotal}</span>
           </div>
-          <div className="h-1.5 bg-surface-DEFAULT rounded-full overflow-hidden">
+          <div className="h-1.5 bg-surface rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-electric-500 to-violet-500 rounded-full transition-all"
               style={{ width: `${(milestonesPaid / milestonesTotal) * 100}%` }}

@@ -5,7 +5,6 @@ import {
   ForbiddenException,
   Logger,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { StellarService } from '../stellar/stellar.service';
 import { SorobanService } from '../stellar/soroban.service';
@@ -77,7 +76,7 @@ export class EscrowService {
       data: {
         payerPublicKey,
         payeePublicKey: input.payeePublicKey,
-        amount: new Prisma.Decimal(totalAmount),
+        amount: totalAmount,
         assetCode: input.assetCode,
         assetIssuer: assetIssuer ?? null,
         status: 'CREATED',
@@ -86,7 +85,7 @@ export class EscrowService {
         milestones: {
           create: input.milestones.map((m, i) => ({
             description: m.description,
-            amount: new Prisma.Decimal(m.amount),
+            amount: m.amount,
             status: 'PENDING',
             order: i,
           })),

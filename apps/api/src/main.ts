@@ -19,6 +19,7 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       process.env.WEB_URL ?? 'http://localhost:3000',
+      'https://localhost:3000', // HTTPS dev
       'http://localhost:8081', // Expo
     ],
     credentials: true,

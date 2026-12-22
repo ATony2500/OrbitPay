@@ -75,7 +75,7 @@ export function ChatAssistant() {
               className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                 msg.role === 'user'
                   ? 'bg-navy-700 text-white rounded-tr-sm'
-                  : 'bg-surface-DEFAULT text-slate-200 rounded-tl-sm'
+                  : 'bg-surface text-slate-200 rounded-tl-sm'
               }`}
             >
               {msg.content}
@@ -88,7 +88,7 @@ export function ChatAssistant() {
             <div className="w-7 h-7 rounded-full bg-violet-900/60 flex items-center justify-center flex-shrink-0">
               <Bot size={14} className="text-violet-400" />
             </div>
-            <div className="bg-surface-DEFAULT rounded-2xl rounded-tl-sm px-4 py-3">
+            <div className="bg-surface rounded-2xl rounded-tl-sm px-4 py-3">
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
                   <span
@@ -111,7 +111,7 @@ export function ChatAssistant() {
             <button
               key={s}
               onClick={() => send(s)}
-              className="text-xs bg-surface-DEFAULT hover:bg-surface-border text-slate-300 px-3 py-1.5 rounded-full border border-surface-border transition-colors"
+              className="text-xs bg-surface hover:bg-surface-border text-slate-300 px-3 py-1.5 rounded-full border border-surface-border transition-colors"
             >
               {s}
             </button>

@@ -64,7 +64,7 @@ export function WalletCard() {
       </div>
 
       {/* Public key */}
-      <div className="bg-surface-DEFAULT rounded-xl p-3 mb-4">
+      <div className="bg-surface rounded-xl p-3 mb-4">
         <p className="text-xs text-slate-500 mb-1">Public Key</p>
         <div className="flex items-center gap-2">
           <span className="text-xs font-mono text-slate-300 truncate flex-1">

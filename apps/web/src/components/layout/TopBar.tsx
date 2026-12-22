@@ -23,7 +23,7 @@ export function TopBar() {
 
         {/* Wallet status */}
         {isConnected && shortKey ? (
-          <div className="flex items-center gap-2 bg-surface-DEFAULT border border-surface-border rounded-xl px-3 py-2 cursor-pointer hover:border-navy-500 transition-colors">
+          <div className="flex items-center gap-2 bg-surface border border-surface-border rounded-xl px-3 py-2 cursor-pointer hover:border-navy-500 transition-colors">
             <span className="w-2 h-2 bg-green-400 rounded-full" />
             <span className="text-sm text-slate-300 font-mono">{shortKey}</span>
             <ChevronDown size={14} className="text-slate-500" />

@@ -80,7 +80,7 @@ export function WalletDashboard() {
           <h2 className="text-sm font-semibold text-white">Stellar Address</h2>
           <span className="badge-success">Connected</span>
         </div>
-        <div className="bg-surface-DEFAULT rounded-xl p-4 flex items-center gap-3">
+        <div className="bg-surface rounded-xl p-4 flex items-center gap-3">
           <span className="font-mono text-sm text-slate-300 flex-1 break-all">{publicKey}</span>
           <div className="flex gap-2 flex-shrink-0">
             <button
@@ -109,7 +109,7 @@ export function WalletDashboard() {
         {balancesLoading ? (
           <div className="space-y-3">
             {[1, 2].map((i) => (
-              <div key={i} className="h-14 bg-surface-DEFAULT rounded-xl animate-pulse" />
+              <div key={i} className="h-14 bg-surface rounded-xl animate-pulse" />
             ))}
           </div>
         ) : !balanceData?.balances?.length ? (
@@ -132,7 +132,7 @@ export function WalletDashboard() {
             {balanceData.balances.map((b) => (
               <div
                 key={b.asset}
-                className="flex items-center justify-between bg-surface-DEFAULT rounded-xl p-4"
+                className="flex items-center justify-between bg-surface rounded-xl p-4"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-navy-700 flex items-center justify-center text-sm font-bold text-white">
@@ -172,7 +172,7 @@ export function WalletDashboard() {
         {paymentsLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-16 bg-surface-DEFAULT rounded-xl animate-pulse" />
+              <div key={i} className="h-16 bg-surface rounded-xl animate-pulse" />
             ))}
           </div>
         ) : !payments?.length ? (
@@ -186,7 +186,7 @@ export function WalletDashboard() {
               return (
                 <div
                   key={p.id}
-                  className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-DEFAULT transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface transition-colors"
                 >
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -240,7 +240,7 @@ export function WalletDashboard() {
             href={`https://friendbot.stellar.org/?addr=${publicKey}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 bg-surface-DEFAULT hover:bg-surface-border rounded-xl p-4 transition-colors"
+            className="flex items-center gap-3 bg-surface hover:bg-surface-border rounded-xl p-4 transition-colors"
           >
             <span className="text-2xl">🤖</span>
             <div>
@@ -253,7 +253,7 @@ export function WalletDashboard() {
             href={explorerUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 bg-surface-DEFAULT hover:bg-surface-border rounded-xl p-4 transition-colors"
+            className="flex items-center gap-3 bg-surface hover:bg-surface-border rounded-xl p-4 transition-colors"
           >
             <span className="text-2xl">🔍</span>
             <div>

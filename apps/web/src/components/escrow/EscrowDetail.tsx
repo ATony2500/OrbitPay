@@ -152,7 +152,7 @@ export function EscrowDetail({ id }: { id: string }) {
               <span>Progress</span>
               <span>{milestonesPaid}/{totalMilestones} released · {releasedAmount.toFixed(2)} {escrow.assetCode}</span>
             </div>
-            <div className="h-2 bg-surface-DEFAULT rounded-full overflow-hidden">
+            <div className="h-2 bg-surface rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-electric-500 to-violet-500 rounded-full transition-all duration-500"
                 style={{ width: `${totalMilestones ? (milestonesPaid / totalMilestones) * 100 : 0}%` }}
@@ -172,7 +172,7 @@ export function EscrowDetail({ id }: { id: string }) {
               <div key={m.id} className="card">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-surface-DEFAULT ${cfg.color}`}>
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-surface ${cfg.color}`}>
                       <Icon size={16} />
                     </div>
                     <div>

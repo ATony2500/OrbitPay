@@ -5,7 +5,6 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { randomBytes } from 'crypto';
 
@@ -52,7 +51,7 @@ export class InvoicesService {
         clientName: input.clientName,
         clientEmail: input.clientEmail ?? null,
         currency: input.currency,
-        amount: new Prisma.Decimal(input.amount),
+        amount: input.amount,
         dueDate: new Date(input.dueDate),
         description: input.description ?? null,
         paymentLink,
@@ -61,8 +60,8 @@ export class InvoicesService {
           ? {
               create: input.items.map((item) => ({
                 description: item.description,
-                quantity: new Prisma.Decimal(item.quantity),
-                unitPrice: new Prisma.Decimal(item.unitPrice),
+                quantity: item.quantity,
+                unitPrice: item.unitPrice,
               })),
             }
           : undefined,
@@ -83,7 +82,7 @@ export class InvoicesService {
     const pageSize = Math.min(opts.pageSize ?? 20, 100);
     const skip = (page - 1) * pageSize;
 
-    const where: Prisma.InvoiceWhereInput = { userId };
+    const where: any = { userId };
     if (opts.status) where.status = opts.status as any;
 
     const [items, total] = await Promise.all([
@@ -144,11 +143,11 @@ export class InvoicesService {
       throw new BadRequestException('Cannot edit a paid invoice');
     }
 
-    const data: Prisma.InvoiceUpdateInput = {};
+    const data: any = {};
     if (input.clientName) data.clientName = input.clientName;
     if (input.clientEmail !== undefined) data.clientEmail = input.clientEmail;
     if (input.description !== undefined) data.description = input.description;
-    if (input.amount) data.amount = new Prisma.Decimal(input.amount);
+    if (input.amount) data.amount = input.amount;
     if (input.dueDate) data.dueDate = new Date(input.dueDate);
     if (input.currency) data.currency = input.currency;
     if (input.status) data.status = input.status as any;

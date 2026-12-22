@@ -42,7 +42,7 @@ export function ReceivePage() {
       <div className="card text-center space-y-5">
         <canvas ref={qrRef} className="rounded-2xl mx-auto" />
 
-        <div className="bg-surface-DEFAULT rounded-xl p-4">
+        <div className="bg-surface rounded-xl p-4">
           <p className="text-xs text-slate-500 mb-2">Your Stellar Address</p>
           <p className="font-mono text-sm text-slate-200 break-all leading-relaxed">{publicKey}</p>
         </div>
