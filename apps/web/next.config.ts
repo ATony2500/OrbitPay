@@ -7,10 +7,12 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_STELLAR_NETWORK: process.env.NEXT_PUBLIC_STELLAR_NETWORK ?? 'testnet',
   },
   async rewrites() {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
+    const apiBase = apiUrl.replace('/api/v1', '');
     return [
       {
         source: '/api/v1/:path*',
-        destination: 'http://localhost:3001/api/v1/:path*',
+        destination: `${apiBase}/api/v1/:path*`,
       },
     ];
   },
