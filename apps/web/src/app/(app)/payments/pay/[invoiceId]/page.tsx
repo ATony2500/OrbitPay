@@ -1,5 +1,6 @@
 import { PayInvoice } from '@/components/payments/PayInvoice';
 
-export default function PayInvoicePage({ params }: { params: { invoiceId: string } }) {
-  return <PayInvoice invoiceId={params.invoiceId} />;
+export default async function PayInvoicePage({ params }: { params: Promise<{ invoiceId: string }> }) {
+  const { invoiceId } = await params;
+  return <PayInvoice invoiceId={invoiceId} />;
 }

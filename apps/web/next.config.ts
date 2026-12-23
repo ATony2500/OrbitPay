@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
         assert: false,
         util: false,
         querystring: false,
+        'sodium-native': false,
       };
     }
     return config;
