@@ -17,17 +17,42 @@ Built for the **Stellar Hacks: Full Orbit** hackathon (DoraHacks, deadline Decem
 
 | Service | URL |
 |---------|-----|
-| Web app | [https://orbit-pay.vercel.app](https://orbit-pay.vercel.app) |
-| API health | `GET /api/v1/health` (proxied through the web app) |
+| Web app | [https://orbit-pay-eight.vercel.app](https://orbit-pay-eight.vercel.app) |
+| API health | `https://orbit-pay-eight.vercel.app/api/v1/health` |
 
 > The live demo runs on Stellar **Testnet** — no real funds are used.  
-> You need the [Freighter wallet extension](https://www.freighter.app/) installed and switched to Testnet mode to connect.
+> You need the [Freighter wallet extension](https://www.freighter.app/) installed and switched to **Testnet** mode to connect.
+
+---
+
+## Architecture
+
+```mermaid
+graph TD
+    Browser["Browser\n(Next.js 15)"]
+    Mobile["Mobile\n(Expo / React Native)"]
+    API["NestJS API\n:3001"]
+    DB["PostgreSQL\n(Prisma ORM)"]
+    Horizon["Stellar Horizon\n(Testnet REST API)"]
+    Soroban["Soroban RPC\n(Smart contracts)"]
+    Freighter["Freighter Wallet\n(Browser extension)"]
+
+    Browser -->|"HTTPS /api/v1/*\n(proxied)"| API
+    Mobile -->|"HTTPS /api/v1/*"| API
+    API -->|"Read/write\napplication state"| DB
+    API -->|"Verify tx,\nfetch balances"| Horizon
+    API -->|"Build XDRs,\nread contract state"| Soroban
+    Browser -->|"Sign transactions\n& challenges"| Freighter
+    Freighter -->|"Submit signed tx\nto Horizon"| Horizon
+```
+
+**Key principle:** The server never holds private keys. It builds unsigned transaction XDRs and returns them to the browser. The user signs them in Freighter, submits directly to Horizon, and reports the resulting tx hash back to the API for verification.
 
 ---
 
 ## What it does
 
-**Core payment journey** (fully working on Stellar Testnet):
+**Core payment journey** (live on Stellar Testnet):
 
 1. **Connect wallet** — Freighter challenge-response authentication, no password stored
 2. **Create invoice** — auto-numbered, with shareable payment link and QR code
@@ -35,18 +60,23 @@ Built for the **Stellar Hacks: Full Orbit** hackathon (DoraHacks, deadline Decem
 4. **Backend verifies** — amount, USDC issuer, and recipient checked on-chain before confirming
 5. **Invoice marked paid** automatically
 
-**Smart escrow** (Soroban contract):
+> **What is on-chain vs off-chain:**  
+> USDC payment transactions are real Stellar Testnet transactions — verifiable on [Stellar Expert](https://stellar.expert/explorer/testnet).  
+> Invoice records, user profiles, and payment history are stored in PostgreSQL (off-chain).  
+> The Soroban escrow contract is deployed on Testnet and executes fund locking and release on-chain. Milestone *metadata* (descriptions, status labels) is mirrored in PostgreSQL for display purposes.
 
-- Payer funds the contract with the agreed total
-- Payer approves each milestone on-chain
-- Payee claims released funds — the contract enforces every rule
+**Smart escrow** (Soroban contract, on-chain):
+
+- Payer funds the contract with the agreed total — tokens locked on-chain
+- Payer approves each milestone — approval recorded on-chain
+- Payee claims released funds — the contract transfers tokens directly
 - No third-party control; refund only possible before any approval
 
-**AI features**:
+**AI features** (off-chain, backed by DB queries):
 
-- Invoice text extraction — paste any invoice, review extracted fields, save
-- Payment reconciliation — matches a tx hash to pending invoices by amount, asset, and recipient
-- Financial assistant — answers questions about payment activity using controlled DB queries
+- Invoice text extraction — paste any invoice, review extracted fields, save manually
+- Payment reconciliation — matches a tx hash to pending invoices by amount, asset, recipient
+- Financial assistant — answers questions about payment activity; cannot sign or submit transactions
 
 **Mobile app** (Expo):
 
@@ -109,21 +139,35 @@ orbitpay/
 
 ### 1. Clone and install
 
+**Linux / macOS:**
 ```bash
 git clone https://github.com/ATony2500/OrbitPay.git
 cd OrbitPay
 npm install
 ```
 
-> **Note:** This monorepo has complex peer dependencies. If `npm install` fails with `ERESOLVE`, the `.npmrc` at the root already sets `legacy-peer-deps=true`. If you still hit issues run `npm install --legacy-peer-deps`.
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/ATony2500/OrbitPay.git
+cd OrbitPay
+npm install
+```
+
+> **Peer dependency conflicts:** The `.npmrc` at the root already sets `legacy-peer-deps=true` to handle conflicts from the crypto/blockchain packages. If `npm install` still fails, run `npm install --legacy-peer-deps`.
 
 ### 2. Configure environment
 
+**Linux / macOS:**
 ```bash
-cp .env.example .env   # or copy the .env template below
+cp .env.example .env
 ```
 
-Minimum required variables in `.env`:
+**Windows (PowerShell):**
+```powershell
+Copy-Item .env.example .env
+```
+
+Then edit `.env` with your values. Minimum required:
 
 ```env
 DATABASE_URL="postgresql://postgres:yourpassword@localhost:5432/orbitpay_dev"
@@ -146,39 +190,52 @@ npx prisma db push --schema apps/api/prisma/schema.prisma
 npm run dev
 ```
 
+This starts the web app, API, mobile, and shared package watcher via Turborepo.
+
 | Service | URL |
 |---------|-----|
 | Web app | https://localhost:3000 |
 | API | http://localhost:3001/api/v1 |
-| API health | http://localhost:3001/api/v1/health |
+| Expo mobile | QR code in terminal |
 
-> **HTTPS required for Freighter:** The Freighter/Varial wallet extension only works on HTTPS origins. The dev server uses `--experimental-https` which auto-generates a local certificate via `mkcert`. Your browser will show a certificate warning on first visit — click "Advanced → Proceed" to accept it.
+### 5. HTTPS and Freighter
 
-### 5. Verify the API
+The `npm run dev` command starts the web app on plain **HTTP** (`next dev --port 3000`).
 
+The Freighter/Varial wallet extension **requires HTTPS** to sign messages. If you get a "website connection is not secure" error when connecting your wallet, start the web app with HTTPS instead:
+
+**Linux / macOS:**
 ```bash
-npm run healthcheck
+cd apps/web
+npx next dev --experimental-https --port 3000
 ```
+
+**Windows (PowerShell):**
+```powershell
+cd apps\web
+npx next dev --experimental-https --port 3000
+```
+
+On first run this downloads `mkcert` and generates a local certificate. Your browser will warn about the self-signed certificate — click **Advanced → Proceed to localhost** to accept it. The API and other services continue to run separately on their normal ports.
 
 ---
 
 ## Windows development notes
 
-The project was developed and tested on Windows with WAMP64 for PostgreSQL. A few things to know:
-
-- **PowerShell:** Use `;` instead of `&&` to chain commands (`npm install; npm run dev`), or run them separately. PowerShell 5.x does not support `&&`.
-- **Port conflicts:** If `npm run dev` fails with `EADDRINUSE`, kill lingering Node processes: `Stop-Process -Name node -Force`
-- **HTTPS cert:** On first run, `next dev --experimental-https` will prompt for admin access to install the mkcert CA. Accept it.
+- **PowerShell 5.x** does not support `&&` to chain commands. Use `;` or run commands separately.
+- **Port conflicts:** Kill lingering Node processes with `Stop-Process -Name node -Force`
+- **Slow installs:** The dependency tree is large (~1,900 packages). First install takes 5–15 minutes.
+- **Line endings:** Git may warn about CRLF — this is harmless on Windows.
 
 ---
 
 ## Escrow contract
 
-The Soroban contract is in `contracts/escrow/`. It enforces milestone-based payment release on-chain.
+The Soroban contract lives in `contracts/escrow/` and is deployed on Stellar Testnet. It enforces milestone-based payment release entirely on-chain — the API cannot override or bypass it.
 
 ```bash
 cd contracts/escrow
-make test     # Run unit tests
+make test      # Run unit tests
 make deploy SOURCE=mykey   # Deploy to testnet (requires Stellar CLI + Rust)
 ```
 
@@ -186,15 +243,15 @@ See [`docs/contract-deploy.md`](docs/contract-deploy.md) for full deployment ins
 
 **Contract functions:**
 
-| Function | Caller | Description |
-|----------|--------|-------------|
-| `initialize` | Payer | Set up payer, payee, token |
-| `add_milestone` | Payer | Define deliverable + amount |
-| `fund_escrow` | Payer | Lock total in contract |
-| `approve_milestone` | Payer | Confirm milestone complete |
-| `release_funds` | Payee | Claim approved payment |
-| `refund` | Payer | Return funds (pre-approval only) |
-| `get_escrow` | Anyone | Read current state |
+| Function | Caller | On-chain effect |
+|----------|--------|-----------------|
+| `initialize` | Payer | Store payer, payee, token addresses |
+| `add_milestone` | Payer | Record deliverable and amount |
+| `fund_escrow` | Payer | Transfer tokens into contract |
+| `approve_milestone` | Payer | Mark milestone complete |
+| `release_funds` | Payee | Transfer approved tokens to payee |
+| `refund` | Payer | Return all tokens (pre-approval only) |
+| `get_escrow` | Anyone | Read current contract state |
 
 ---
 
@@ -262,14 +319,20 @@ Full details in [`docs/security.md`](docs/security.md).
 
 Pull requests are welcome. For significant changes, open an issue first.
 
+**Linux / macOS:**
 ```bash
-# Create a feature branch
 git checkout -b feature/your-feature
-
-# Make changes, then
+# make changes
 npm run lint
-npm run test
+git commit -m "feat: your feature"
+git push origin feature/your-feature
+```
 
+**Windows (PowerShell):**
+```powershell
+git checkout -b feature/your-feature
+# make changes
+npm run lint
 git commit -m "feat: your feature"
 git push origin feature/your-feature
 ```
