@@ -2,6 +2,11 @@
 
 **Intelligent Global Payments for African Businesses**
 
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Node](https://img.shields.io/badge/node-%3E%3D20.0.0-green.svg)
+![Network](https://img.shields.io/badge/network-Stellar%20Testnet-blueviolet.svg)
+![Built with](https://img.shields.io/badge/built%20with-Next.js%2015%20%2B%20NestJS-black.svg)
+
 OrbitPay is a Stellar-powered payment platform for African freelancers, remote workers and small businesses. It lets users receive international payments in USDC, create payment-linked invoices, automate reconciliation with AI, and settle freelance agreements through Soroban smart contracts.
 
 Built for the **Stellar Hacks: Full Orbit** hackathon (DoraHacks, deadline December 29, 2026).
@@ -10,22 +15,13 @@ Built for the **Stellar Hacks: Full Orbit** hackathon (DoraHacks, deadline Decem
 
 ## Live demo
 
-> **Web app:** `http://localhost:3000` (run locally — see setup below)  
-> **API:** `http://localhost:3001/api/v1/health`
+| Service | URL |
+|---------|-----|
+| Web app | [https://orbit-pay.vercel.app](https://orbit-pay.vercel.app) |
+| API health | `GET /api/v1/health` (proxied through the web app) |
 
----
-
-## Stellar Testnet verifications
-
-| Item | Value |
-|------|-------|
-| Network | Stellar Testnet |
-| Demo payment tx hash | *(submitted with the DoraHacks entry)* |
-| Stellar Expert (tx) | `https://stellar.expert/explorer/testnet/tx/<hash>` |
-| Escrow contract ID | *(submitted with the DoraHacks entry)* |
-| Stellar Expert (contract) | `https://stellar.expert/explorer/testnet/contract/<id>` |
-
-All transaction hashes and the Soroban contract ID are included in the DoraHacks submission form.
+> The live demo runs on Stellar **Testnet** — no real funds are used.  
+> You need the [Freighter wallet extension](https://www.freighter.app/) installed and switched to Testnet mode to connect.
 
 ---
 
@@ -33,11 +29,11 @@ All transaction hashes and the Soroban contract ID are included in the DoraHacks
 
 **Core payment journey** (fully working on Stellar Testnet):
 
-1. Connect Freighter wallet — challenge-response authentication, no password
-2. Create an invoice — auto-numbered, with shareable payment link and QR code
-3. Client pays — unsigned XDR built server-side, signed in Freighter, submitted to Horizon
-4. Backend verifies — amount, USDC issuer, and recipient checked on-chain before confirming
-5. Invoice marked paid automatically
+1. **Connect wallet** — Freighter challenge-response authentication, no password stored
+2. **Create invoice** — auto-numbered, with shareable payment link and QR code
+3. **Client pays** — unsigned XDR built server-side, signed in Freighter, submitted to Horizon
+4. **Backend verifies** — amount, USDC issuer, and recipient checked on-chain before confirming
+5. **Invoice marked paid** automatically
 
 **Smart escrow** (Soroban contract):
 
@@ -74,6 +70,7 @@ All transaction hashes and the Soroban contract ID are included in the DoraHacks
 | Wallet | Freighter browser extension |
 | AI | OpenAI-compatible LLM API (rule-based fallback if key not set) |
 | Monorepo | Turborepo |
+| Deployment | Vercel (web), self-hosted or Railway (API) |
 
 ---
 
@@ -83,17 +80,16 @@ All transaction hashes and the Soroban contract ID are included in the DoraHacks
 orbitpay/
 ├── apps/
 │   ├── web/          Next.js 15 web application
-│   ├── api/          NestJS REST API (37 TypeScript files)
+│   ├── api/          NestJS REST API
 │   └── mobile/       Expo React Native app
 ├── packages/
 │   └── shared/       Shared types, Stellar constants, money utilities
 ├── contracts/
-│   └── escrow/       Soroban escrow contract (Rust, 8 unit tests)
-├── database/
-│   └── schema.prisma 11-table PostgreSQL schema
+│   └── escrow/       Soroban escrow contract (Rust)
 ├── docs/
 │   ├── architecture.md
 │   ├── api.md
+│   ├── setup.md
 │   ├── security.md
 │   ├── contract-deploy.md
 │   └── demo-script.md
@@ -109,36 +105,70 @@ orbitpay/
 
 - Node.js ≥ 20
 - PostgreSQL 15+
-- [Freighter wallet](https://www.freighter.app/) browser extension (Stellar Testnet mode)
+- [Freighter wallet](https://www.freighter.app/) browser extension set to **Testnet** mode
 
-### Install and run
+### 1. Clone and install
 
 ```bash
 git clone https://github.com/ATony2500/OrbitPay.git
 cd OrbitPay
 npm install
+```
 
-cp .env.example .env
-# Edit .env: set DATABASE_URL and JWT_SECRET at minimum
+> **Note:** This monorepo has complex peer dependencies. If `npm install` fails with `ERESOLVE`, the `.npmrc` at the root already sets `legacy-peer-deps=true`. If you still hit issues run `npm install --legacy-peer-deps`.
 
-cd apps/api
-npx prisma migrate dev --name init
-cd ../..
+### 2. Configure environment
 
+```bash
+cp .env.example .env   # or copy the .env template below
+```
+
+Minimum required variables in `.env`:
+
+```env
+DATABASE_URL="postgresql://postgres:yourpassword@localhost:5432/orbitpay_dev"
+JWT_SECRET="a-long-random-secret-min-32-chars"
+STELLAR_NETWORK="testnet"
+PORT=3001
+NODE_ENV="development"
+WEB_URL="https://localhost:3000"
+```
+
+### 3. Set up the database
+
+```bash
+npx prisma db push --schema apps/api/prisma/schema.prisma
+```
+
+### 4. Run all apps
+
+```bash
 npm run dev
 ```
 
 | Service | URL |
 |---------|-----|
-| Web app | http://localhost:3000 |
+| Web app | https://localhost:3000 |
 | API | http://localhost:3001/api/v1 |
 | API health | http://localhost:3001/api/v1/health |
 
-### Verify the API
+> **HTTPS required for Freighter:** The Freighter/Varial wallet extension only works on HTTPS origins. The dev server uses `--experimental-https` which auto-generates a local certificate via `mkcert`. Your browser will show a certificate warning on first visit — click "Advanced → Proceed" to accept it.
+
+### 5. Verify the API
 
 ```bash
 npm run healthcheck
 ```
+
+---
+
+## Windows development notes
+
+The project was developed and tested on Windows with WAMP64 for PostgreSQL. A few things to know:
+
+- **PowerShell:** Use `;` instead of `&&` to chain commands (`npm install; npm run dev`), or run them separately. PowerShell 5.x does not support `&&`.
+- **Port conflicts:** If `npm run dev` fails with `EADDRINUSE`, kill lingering Node processes: `Stop-Process -Name node -Force`
+- **HTTPS cert:** On first run, `next dev --experimental-https` will prompt for admin access to install the mkcert CA. Accept it.
 
 ---
 
@@ -148,11 +178,11 @@ The Soroban contract is in `contracts/escrow/`. It enforces milestone-based paym
 
 ```bash
 cd contracts/escrow
-make test     # Run 8 unit tests
+make test     # Run unit tests
 make deploy SOURCE=mykey   # Deploy to testnet (requires Stellar CLI + Rust)
 ```
 
-See [`docs/contract-deploy.md`](docs/contract-deploy.md) for full instructions.
+See [`docs/contract-deploy.md`](docs/contract-deploy.md) for full deployment instructions.
 
 **Contract functions:**
 
@@ -168,22 +198,41 @@ See [`docs/contract-deploy.md`](docs/contract-deploy.md) for full instructions.
 
 ---
 
-## Security
+## Security highlights
 
-- Wallet authentication: Ed25519 challenge-response — no passwords stored
-- Transaction signing: always in Freighter, never on the server
-- USDC verification: checked by **both** asset code and issuer address
-- Monetary values: `Decimal(18,7)` throughout — no floating-point
-- Idempotency keys on every payment — no double-processing
-- AI never signs transactions or accesses wallet keys
+- **Wallet auth:** Ed25519 challenge-response — Freighter signs `SHA-256("Stellar Signed Message:\n" + challenge)`; server verifies against the public key. No passwords stored.
+- **Transaction signing:** Always in Freighter, never on the server
+- **USDC verification:** Checked by both asset code AND issuer address on-chain
+- **Monetary precision:** `Decimal(18,7)` throughout — no floating-point arithmetic
+- **Idempotency:** Every payment has an idempotency key — no double-processing
+- **AI constraints:** The AI assistant cannot sign transactions or access wallet keys
 
 Full details in [`docs/security.md`](docs/security.md).
 
 ---
 
-## Demo walkthrough
+## Stellar Testnet verifications
 
-See [`docs/demo-script.md`](docs/demo-script.md) for a step-by-step guide covering all five judging-relevant scenarios in under 5 minutes.
+| Item | Value |
+|------|-------|
+| Network | Stellar Testnet |
+| Horizon URL | https://horizon-testnet.stellar.org |
+| Soroban RPC | https://soroban-testnet.stellar.org |
+| Demo payment tx hash | *(included in DoraHacks submission)* |
+| Escrow contract ID | *(included in DoraHacks submission)* |
+
+---
+
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [`docs/architecture.md`](docs/architecture.md) | System design and layer breakdown |
+| [`docs/api.md`](docs/api.md) | Full REST API reference |
+| [`docs/setup.md`](docs/setup.md) | Detailed local development setup |
+| [`docs/security.md`](docs/security.md) | Security model and threat considerations |
+| [`docs/contract-deploy.md`](docs/contract-deploy.md) | Soroban contract deployment guide |
+| [`docs/demo-script.md`](docs/demo-script.md) | 5-minute hackathon demo walkthrough |
 
 ---
 
@@ -205,7 +254,25 @@ See [`docs/demo-script.md`](docs/demo-script.md) for a step-by-step guide coveri
 | 3 | USDC payment engine, invoices | ✅ |
 | 4 | Soroban escrow smart contract | ✅ |
 | 5 | AI reconciliation, mobile screens | ✅ |
-| 6 | Testing, docs, submission | ✅ |
+| 6 | Testing, docs, deployment | ✅ |
+
+---
+
+## Contributing
+
+Pull requests are welcome. For significant changes, open an issue first.
+
+```bash
+# Create a feature branch
+git checkout -b feature/your-feature
+
+# Make changes, then
+npm run lint
+npm run test
+
+git commit -m "feat: your feature"
+git push origin feature/your-feature
+```
 
 ---
 
