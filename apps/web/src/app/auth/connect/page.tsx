@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Shield, ExternalLink, AlertTriangle, CheckCircle } from 'lucide-react';
+import { OrbitPayLogo } from '@/components/ui/OrbitPayLogo';
 import { useWalletStore } from '@/store/walletStore';
 import { useAuthStore } from '@/store/authStore';
 import { requestChallenge, verifyChallenge } from '@/lib/api/auth';
@@ -127,7 +128,9 @@ export default function ConnectWalletPage() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <span className="text-4xl">🌐</span>
+          <div className="flex justify-center mb-1">
+            <OrbitPayLogo size={56} />
+          </div>
           <h1 className="text-2xl font-bold text-white mt-3">Connect to OrbitPay</h1>
           <p className="text-slate-400 text-sm mt-2">
             Connect your Stellar wallet to send payments, create invoices and manage escrow.

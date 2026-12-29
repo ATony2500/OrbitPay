@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { OrbitPayLogo } from '@/components/ui/OrbitPayLogo';
 import {
   LayoutDashboard,
   Wallet,
@@ -32,7 +33,7 @@ export function Sidebar() {
     <aside className="w-64 bg-surface-card border-r border-surface-border flex flex-col">
       {/* Logo */}
       <div className="flex items-center gap-2 px-6 py-5 border-b border-surface-border">
-        <span className="text-2xl">🌐</span>
+        <OrbitPayLogo size={32} />
         <span className="text-lg font-bold text-white tracking-tight">OrbitPay</span>
       </div>
 
