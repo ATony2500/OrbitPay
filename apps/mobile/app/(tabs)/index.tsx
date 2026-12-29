@@ -27,7 +27,7 @@ const S = {
   actionBtn:  { flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, paddingVertical: 10, alignItems: 'center' as const },
   actionText: { color: '#e2e8f0', fontSize: 13, fontWeight: '600' as const },
   sectionTitle:{ color: '#f1f5f9', fontSize: 15, fontWeight: '600' as const, marginBottom: 12 },
-  txRow:      { flexDirection: 'row' as const, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#1e293b' },
+  txRow:      { flexDirection: 'row' as const, alignItems: 'center' as const, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#1e293b' },
   txBadge:    { width: 32, height: 32, borderRadius: 16, alignItems: 'center' as const, justifyContent: 'center' as const, marginRight: 10 },
   txHash:     { color: '#cbd5e1', fontSize: 12, fontFamily: 'monospace' } as const,
   txDate:     { color: '#64748b', fontSize: 11, marginTop: 2 } as const,

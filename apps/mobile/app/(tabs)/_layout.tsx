@@ -1,3 +1,5 @@
+import { Text } from 'react-native';
+import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 
 export default function TabLayout() {
@@ -56,9 +58,9 @@ export default function TabLayout() {
   );
 }
 
-function TabIcon({ emoji, color }: { emoji: string; color: string }) {
-  const { Text } = require('react-native');
+function TabIcon({ emoji, color }: { emoji: string; color: ColorValue }) {
+  const active = String(color) === '#0ea5e9';
   return (
-    <Text style={{ fontSize: 20, opacity: color === '#0ea5e9' ? 1 : 0.5 }}>{emoji}</Text>
+    <Text style={{ fontSize: 20, opacity: active ? 1 : 0.5 }}>{emoji}</Text>
   );
 }

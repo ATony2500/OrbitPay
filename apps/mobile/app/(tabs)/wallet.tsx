@@ -79,7 +79,7 @@ export default function WalletScreen() {
           ) : (
             balances.map((b) => (
               <View
-                key={b.asset ?? b.assetCode}
+                key={b.assetCode + (b.assetIssuer ?? '')}
                 style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#334155' }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
