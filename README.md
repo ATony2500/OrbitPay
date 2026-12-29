@@ -86,7 +86,7 @@ The server never holds private keys. It builds unsigned transaction XDRs, return
 | Layer | Technology |
 |-------|-----------|
 | Web | Next.js 15, TypeScript, Tailwind CSS |
-| Mobile | Expo 53, React Native |
+| Mobile | Expo SDK 58, React Native |
 | API | NestJS 11, TypeScript |
 | Database | PostgreSQL 15, Prisma ORM |
 | Blockchain | Stellar SDK, Horizon API |
