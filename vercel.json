@@ -1,7 +1,0 @@
-{
-  "rootDirectory": "apps/web",
-  "framework": "nextjs",
-  "env": {
-    "NEXT_PUBLIC_STELLAR_NETWORK": "testnet"
-  }
-}

@@ -8,14 +8,10 @@
 
 ## Setup (before the demo)
 
-1. Start the API: `cd apps/api && npx nest start --watch`
-2. Start the web app with HTTPS (required for Freighter): `cd apps/web && npx next dev --experimental-https --port 3000`
-3. Open `https://localhost:3000` in a browser with Freighter installed and set to **Testnet**
+1. Start the API: `cd apps/api && npm run dev`
+2. Start the web app: `cd apps/web && npm run dev`
+3. Open `http://localhost:3000` in a browser with Freighter installed
 4. Have a second browser tab ready with `https://stellar.expert/explorer/testnet`
-
-> **On-chain vs off-chain at a glance:**  
-> ✅ **On-chain (Stellar Testnet, verifiable):** USDC payment transactions, escrow contract fund/approve/release calls  
-> 📋 **Off-chain (PostgreSQL):** Invoice records, user profiles, payment history display, milestone descriptions
 
 ---
 
@@ -75,10 +71,12 @@ Steps:
 7. Click **View on Explorer** — the Stellar Expert page opens showing the confirmed transaction
 
 **What judges see:**
-- ✅ **On-chain:** Transaction XDR built server-side, signed client-side (key never leaves Freighter), submitted to Stellar Horizon — verifiable by tx hash
-- ✅ **On-chain:** USDC issuer verified on-chain — not just asset code (prevents fake-USDC attacks)
-- ✅ **On-chain:** Backend fetches the confirmed tx from Horizon and verifies amount, asset, and recipient before marking confirmed
-- 📋 **Off-chain:** Invoice status updated to PAID in PostgreSQL after on-chain verification passes
+- Transaction XDR built server-side, signed client-side (key never leaves Freighter)
+- Real Stellar transaction submitted and confirmed
+- USDC issuer verified — not just asset code
+- Backend verification checks amount, asset, and recipient before marking confirmed
+- Invoice automatically marked PAID
+- Transaction hash and ledger number displayed
 
 ---
 
@@ -103,10 +101,10 @@ Steps:
 7. (As payee) click **Claim Funds** on Milestone 1
 
 **What judges see:**
-- ✅ **On-chain:** Soroban contract call to `fund_escrow` locks tokens in the contract — verifiable on Stellar Expert
-- ✅ **On-chain:** `approve_milestone` and `release_funds` are real contract invocations — each produces a verifiable tx hash
-- 📋 **Off-chain:** Milestone descriptions, status labels, and escrow metadata are stored in PostgreSQL and mirrored from on-chain state for display
-- The contract enforces all rules — the API cannot approve or release funds without a valid signed transaction
+- Soroban smart contract enforcing milestone-based release
+- Payer approves, payee claims — no third-party control
+- On-chain state read back after each action
+- Progress bar tracking milestone completion
 
 ---
 
