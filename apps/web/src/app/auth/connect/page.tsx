@@ -58,7 +58,6 @@ export default function ConnectWalletPage() {
       // 2. Request a one-time challenge from the backend
       setStep('requesting_challenge');
       const { challenge } = await requestChallenge(publicKey);
-      console.log('[orbitpay] challenge:', challenge);
 
       // 3. Ask Freighter to sign the challenge
       setStep('signing');
@@ -66,29 +65,26 @@ export default function ConnectWalletPage() {
       try {
         const result = await signMessage(challenge, { address: publicKey });
 
-        // Check for error in response
         if (result.error) {
           throw new Error(`Freighter error: ${result.error.message ?? JSON.stringify(result.error)}`);
         }
 
         const raw = result.signedMessage;
-        const actualSigner = result.signerAddress;
 
         if (raw === null || raw === undefined) {
           throw new Error(
-            'Freighter returned no signature. This may be due to the SSL security restriction. Check the browser console and Freighter extension for details.',
+            'Freighter returned no signature. This may be due to the SSL security restriction — start the app with HTTPS using: npx next dev --experimental-https',
           );
         }
 
         if (typeof raw === 'string') {
+          // Freighter v4 returns base64 directly; detect hex as fallback for older versions
           const isHex = /^[0-9a-fA-F]+$/.test(raw);
-          console.log('[freighter] raw:', raw, 'isHex:', isHex);
-          console.log('[freighter] signerAddress:', actualSigner, 'getAddress:', publicKey);
-          // v4 returns base64 directly — use as-is
           signedChallenge = isHex
             ? Buffer.from(raw, 'hex').toString('base64')
             : raw;
         } else {
+          // Freighter v3 returns a Buffer
           signedChallenge = (raw as Buffer).toString('base64');
         }
       } catch (e) {

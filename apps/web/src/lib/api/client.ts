@@ -42,14 +42,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  const data = await res.json().catch(() => null);
+  const data: unknown = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      (data as any)?.message ?? `Request failed with status ${res.status}`,
-      data,
-    );
+    const message =
+      typeof data === 'object' && data !== null && 'message' in data
+        ? String((data as { message?: unknown }).message)
+        : `Request failed with status ${res.status}`;
+    throw new ApiError(res.status, message, data);
   }
 
   return data as T;

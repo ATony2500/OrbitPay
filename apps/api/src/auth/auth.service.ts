@@ -71,7 +71,8 @@ export class AuthService {
         throw new UnauthorizedException('Invalid signature');
       }
     } catch (err) {
-      console.error('[auth] verify error:', err);
+      // Re-throw UnauthorizedException as-is; wrap anything unexpected
+      if (err instanceof UnauthorizedException) throw err;
       throw new UnauthorizedException('Signature verification failed');
     }
 
