@@ -1,6 +1,12 @@
 /**
  * Shared API client for the mobile app.
- * Reads the base URL from app.json extra config or falls back to localhost.
+ *
+ * Base URL resolution:
+ * - EXPO_PUBLIC_API_URL (set via `expo start` env or .env file) takes priority.
+ *   On a real device use your machine's LAN IP, e.g.
+ *     EXPO_PUBLIC_API_URL=http://192.168.1.20:3001/api/v1 npx expo start
+ * - Falls back to localhost, which only works on emulators/simulators
+ *   running on the same machine as the API.
  */
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
@@ -26,9 +32,13 @@ async function request<T>(
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  const data = await res.json().catch(() => null);
+  const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new ApiError(res.status, (data as any)?.message ?? `HTTP ${res.status}`);
+    const message =
+      typeof data === 'object' && data !== null && 'message' in data
+        ? String((data as { message?: unknown }).message)
+        : `HTTP ${res.status}`;
+    throw new ApiError(res.status, message);
   }
   return data as T;
 }

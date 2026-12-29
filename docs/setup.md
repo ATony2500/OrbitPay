@@ -40,7 +40,15 @@ cd apps/web && npm run dev
 cd apps/api && npm run dev
 
 # Mobile
-cd apps/mobile && npm run dev
+cd apps/mobile && npx expo start
+```
+
+Use `npx expo start --offline` if the CLI cannot reach Expo's servers for version validation.
+
+On a **physical device**, the API base URL must point at your machine's LAN IP rather than localhost:
+
+```bash
+EXPO_PUBLIC_API_URL=http://<your-lan-ip>:3001/api/v1 npx expo start
 ```
 
 ## Stellar Testnet accounts

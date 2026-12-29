@@ -123,9 +123,9 @@ export default function HomeScreen() {
                 key={action}
                 style={S.actionBtn}
                 onPress={() => {
-                  if (action === 'Send')    router.push('/send' as any);
-                  if (action === 'Receive') router.push('/receive' as any);
-                  if (action === 'Invoice') router.push('/(tabs)/invoices' as any);
+                  if (action === 'Send')    router.push('/(tabs)/pay' as never);
+                  if (action === 'Receive') router.push('/receive' as never);
+                  if (action === 'Invoice') router.push('/(tabs)/invoices' as never);
                 }}
               >
                 <Text style={S.actionText}>{action}</Text>
